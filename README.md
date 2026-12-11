@@ -24,7 +24,7 @@ flightlog summary flight.01.csv
 ## Roadmap
 
 - [x] CSV loader, basic summary
-- [ ] Motor statistics and saturation
+- [x] Motor statistics and saturation
 - [ ] Gyro noise estimate per axis
 - [ ] Battery sag, `--json` output
 
