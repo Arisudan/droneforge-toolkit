@@ -1,0 +1,34 @@
+"""Command line entry point: `flightlog summary <log.csv>`."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+from .parser import load_csv
+
+
+def cmd_summary(args: argparse.Namespace) -> int:
+    log = load_csv(args.csv)
+    print(f"samples:     {len(log)}")
+    print(f"duration:    {log.duration_s:.2f} s")
+    print(f"sample rate: {log.sample_rate_hz:.0f} Hz")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="flightlog", description=__doc__)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("summary", help="print a summary of a decoded log")
+    s.add_argument("csv")
+    s.set_defaults(func=cmd_summary)
+    args = p.parse_args(argv)
+    try:
+        return args.func(args)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

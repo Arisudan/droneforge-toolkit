@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flightlog-toolkit"
+version = "0.1.0"
+description = "Dependency-free analysis of Betaflight blackbox_decode CSV logs"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.5"]
+
+[project.scripts]
+flightlog = "flightlog.cli:main"
+
+[tool.setuptools]
+packages = ["flightlog"]
+
+[tool.ruff]
+line-length = 100
