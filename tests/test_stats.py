@@ -1,7 +1,21 @@
 import pytest
 
 from flightlog.parser import load_csv
-from flightlog.stats import motor_imbalance, motor_stats
+from flightlog.stats import gyro_noise, motor_imbalance, motor_stats
+
+
+def test_gyro_noise_ignores_slow_ramp(make_csv):
+    header = ["time (us)", "gyroADC[0]", "gyroADC[1]"]
+    # axis 0: pure linear ramp (no noise); axis 1: alternating +/-1 noise
+    rows = [[i * 1000, i * 3.0, (-1) ** i] for i in range(200)]
+    noise = gyro_noise(load_csv(make_csv(rows, header)))
+    assert noise["gyroADC[0]"] == pytest.approx(0.0, abs=1e-9)
+    assert noise["gyroADC[1]"] == pytest.approx(1.4142, rel=0.02)
+
+
+def test_gyro_noise_too_few_samples(make_csv):
+    header = ["time (us)", "gyroADC[0]"]
+    assert gyro_noise(load_csv(make_csv([[0, 1], [1000, 2]], header))) == {}
 
 
 def test_motor_stats_values(make_csv, sample_rows):

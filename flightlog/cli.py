@@ -6,7 +6,7 @@ import argparse
 import sys
 
 from .parser import load_csv
-from .stats import motor_imbalance, motor_stats
+from .stats import gyro_noise, motor_imbalance, motor_stats
 
 
 def cmd_summary(args: argparse.Namespace) -> int:
@@ -21,6 +21,11 @@ def cmd_summary(args: argparse.Namespace) -> int:
             print(f"  {m.name}: min {m.minimum:.0f}  mean {m.mean:.0f}  max {m.maximum:.0f}"
                   f"  saturated {m.saturated_pct:.1f}%")
         print(f"  imbalance (max-min of means): {motor_imbalance(motors):.0f}")
+    noise = gyro_noise(log)
+    if noise:
+        print("gyro noise (deg/s, high-frequency estimate):")
+        for name, value in noise.items():
+            print(f"  {name}: {value:.2f}")
     return 0
 
 
