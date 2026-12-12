@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 from .parser import Log
 
@@ -46,6 +46,40 @@ def gyro_noise(log: Log) -> dict[str, float]:
         var = sum((d - mean) ** 2 for d in diffs) / (len(diffs) - 1)
         out[name] = math.sqrt(var / 2.0)
     return out
+
+
+VBAT_COL = "vbatLatest (V)"
+
+
+@dataclass
+class BatteryStat:
+    start_v: float
+    min_v: float
+    end_v: float
+    sag_v: float  # start - min
+
+
+def battery_stats(log: Log) -> BatteryStat | None:
+    """Start/min/end pack voltage and the sag from start to minimum, or None if absent."""
+    vals = [v for v in log.data.get(VBAT_COL, []) if not math.isnan(v)]
+    if not vals:
+        return None
+    return BatteryStat(vals[0], min(vals), vals[-1], vals[0] - min(vals))
+
+
+def summarize(log: Log, motor_max: float = 2047.0) -> dict:
+    """Everything `flightlog summary` reports, as plain JSON-serialisable data."""
+    battery = battery_stats(log)
+    motors = motor_stats(log, motor_max=motor_max)
+    return {
+        "samples": len(log),
+        "duration_s": log.duration_s,
+        "sample_rate_hz": log.sample_rate_hz,
+        "motors": [asdict(m) for m in motors],
+        "motor_imbalance": motor_imbalance(motors),
+        "gyro_noise": gyro_noise(log),
+        "battery": asdict(battery) if battery else None,
+    }
 
 
 def motor_imbalance(stats: list[MotorStat]) -> float:

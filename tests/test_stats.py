@@ -1,7 +1,27 @@
 import pytest
 
 from flightlog.parser import load_csv
-from flightlog.stats import gyro_noise, motor_imbalance, motor_stats
+from flightlog.stats import battery_stats, gyro_noise, motor_imbalance, motor_stats, summarize
+
+
+def test_battery_stats(make_csv, sample_rows):
+    b = battery_stats(load_csv(make_csv(sample_rows)))
+    assert b.start_v == pytest.approx(16.0)
+    assert b.min_v == pytest.approx(15.01)
+    assert b.end_v == pytest.approx(15.01)
+    assert b.sag_v == pytest.approx(0.99)
+
+
+def test_battery_absent(make_csv):
+    assert battery_stats(load_csv(make_csv([[0], [1000]], ["time (us)"]))) is None
+
+
+def test_summarize_shape(make_csv, sample_rows):
+    s = summarize(load_csv(make_csv(sample_rows)))
+    assert s["samples"] == 100
+    assert len(s["motors"]) == 4
+    assert s["battery"]["sag_v"] == pytest.approx(0.99)
+    assert set(s["gyro_noise"]) == {"gyroADC[0]", "gyroADC[1]", "gyroADC[2]"}
 
 
 def test_gyro_noise_ignores_slow_ramp(make_csv):

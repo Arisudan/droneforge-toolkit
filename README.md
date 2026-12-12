@@ -18,15 +18,19 @@ pip install git+https://github.com/Arisudan/droneforge-toolkit.git
 
 ```bash
 blackbox_decode flight.BFL          # produces flight.01.csv
-flightlog summary flight.01.csv
+flightlog summary flight.01.csv          # human-readable
+flightlog summary flight.01.csv --json   # machine-readable, for scripts and CI
 ```
+
+Reports duration and sample rate, per-motor min/mean/max with saturation, gyro noise per axis,
+and battery start/min/end voltage with sag.
 
 ## Roadmap
 
 - [x] CSV loader, basic summary
 - [x] Motor statistics and saturation
 - [x] Gyro noise estimate per axis
-- [ ] Battery sag, `--json` output
+- [x] Battery sag, `--json` output
 
 ## Development
 
