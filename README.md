@@ -32,6 +32,14 @@ and battery start/min/end voltage with sag.
 - [x] Gyro noise estimate per axis
 - [x] Battery sag, `--json` output
 
+## Safety
+
+This toolkit only reads and analyses flight logs. It never arms, flashes or reconfigures a flight controller.
+
+- Analyse logs with props off and the battery disconnected.
+- Treat motor-saturation and battery-sag warnings as hints, not a flight clearance.
+- Verify any setting change in your configurator before flying.
+
 ## Development
 
 ```bash
