@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
 - Add CONTRIBUTING guide and a safety section in the README.
 - Expand test coverage: parser edge cases, `Log` properties, motor saturation,
